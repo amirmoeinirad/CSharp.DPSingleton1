@@ -3,60 +3,54 @@
 // September 2025
 
 // Main Concept: The Singleton Design Pattern
+// Version: 1.0
 
-// In this pattern, a class has only one instance and provides a global point of access to it.
-// This is useful when exactly one object is needed to coordinate actions across the system or application.
+// In this pattern, a class has only one instance.
+// This is useful when exactly one object is needed to coordinate actions across the application.
 // Examples include database connections pool, logging manager, and configuration settings manager.
 
 // Mechanisms to implement the Singleton Pattern:
-// 1) Private static field: Holds the single instance of the class.
+// 1) Private static field: Holds the single instance of the Singleton class.
 // 2) Private constructor: Prevents instantiation from outside the class.
-// 3) Public static method/property: A public static method is provided to access the instance.
-// 4) Thread safety: In multi-threaded applications, care must be taken to ensure that the singleton instance is created
-//    in a thread-safe manner.
-// 5) Lazy initialization: The instance is created only when it is first needed, which can save resources if the instance is never used.
-// 6) Global access point: The singleton instance can be accessed globally via a public method or property,
-//    making it easy to share data or functionality across different parts of the application.
-// 7) The singleton class is sealed to prevent modifications in the child classes.
+// 3) Public static method/property: To access the instance.
+// 4) Thread safety.
+// 5) Lazy initialization: The instance is created only when it is first needed.
+// 6) Global access point: The singleton instance can be accessed globally via a public method/property.
+// 7) The singleton class is sealed to prevent modifications in inheriting (child) classes.
 
 
 namespace SingletonDP
 {
     public sealed class Singleton
-    {
-        // Field 1
-        // Private static instance (created only once)                
-        // Can it be non-static? No, because we need to access it without creating an instance of the class from outside.
-        // Furthermore, since the accessor method 'GetInstance()' is sttaic, it cannot access an instance field.
+    {                                    
+        // Since the accessor method 'GetInstance()' is static, it cannot access an instance field.
         // It is private so that it cannot be accessed directly from outside the class.
         private static Singleton? _instance;
 
 
-        // Field 2
-        // Lock object used for thread safety.
+        // One fixed lock object for the entire application lifetime,
+        // which is essential for correct thread-safe locking.
         private static readonly object _lock = new();
 
 
-        // Private default constructor
         // No one can create the Singleton object from outside the class.
         private Singleton() 
         {
             Console.WriteLine("Creating the Singleton instance...");            
         }
 
-
-        // Public method to get the single instance.
-        // This method provides a global access point to the Singleton instance.
-        // The method checks if the instance is null, and if so, it creates a new instance.
-        // Otherwise, it returns the existing instance.
+        
+        // This method provides a global access point to the Singleton instance.        
         public static Singleton GetInstance()
         {
+            // Singleton check for better performance
             if (_instance == null)
             {                
                 // Thread Safety or Mutual Exclusion
-                // Double-check locking. The 'lock' keyword ensures that only one thread can enter this block at a time.
-                lock (_lock) 
+                // The 'lock' keyword ensures that only one thread can enter this block at a time.
+                lock (_lock)
                 {                    
+                    // Singleton check
                     if (_instance == null)
                     {
                         _instance = new Singleton();
@@ -71,9 +65,8 @@ namespace SingletonDP
             return _instance;
         }
 
-
-        // Example method to demonstrate functionality.
-        public void ShowMessage() => Console.WriteLine("Hello from Singleton!\n");
+        
+        public void ShowMessage() => Console.WriteLine("Hello from the Singleton object!\n");
     }
 
     
